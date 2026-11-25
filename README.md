@@ -30,6 +30,7 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
 | Recurs | `javapasapas` | Consultes SQL des de Java, pas a pas (13 passos, de connectar fins a un DAO) | `Connexio` · `Ex01Connecta` · `Ex02QuantsJocs` · `Ex03LlistaTitols` · `Ex04FitxaJocs` · `Ex05JocsPerGenere` · `Ex06PerillInjeccio` · `Ex07JocsPerPlataforma` · `Versio` · `Ex08DeFilesAObjectes` · `Ex09InformeCsv` · `Ex10ConsultaQualsevol` · `Ex11AltaCanviBaixa` · `Ex12CompraAmbTransaccio` · `JocDao` · `Ex13Cercador` |
 | Repàs | `cacaerrors` | Caça d'errors JDBC: deu programes amb un error cadascun (troba'l i arregla'l) | `Connexio` · `Cas01Connecta` · `Cas02LlistaEstudis` · `Cas03JocsRpg` · `Cas04FitxaJoc` · `Cas05QuantsJocs` · `Cas06PreuVersio` · `Cas07AnysEstudis` · `Cas08CercaGenere` · `Cas09JocsDunEstudi` · `Cas10CompraFallida` |
 | Transaccions | `transaccions` + `sql/03_procediments_gamevault.sql` | Transaccions (commit, rollback, savepoint, aïllament), procediments emmagatzemats amb CallableStatement i pool de connexions | `Connexio` · `T1CompraOTotORes` · `T2ComandaAmbSavepoint` · `T3NivellsAillament` · `P1ProcedimentAmbResultat` · `P2ParametresDeSortida` · `P3CompraAmbProcediment` · `P4Funcio` · `H1PoolDeConnexions` |
+| DAO | `dao` | El patró DAO pas a pas: de tot barrejat al `main` a una interfície amb dues implementacions | `Connexio` · `Pas1SenseDao` · `Joc` · `DaoException` · `JocDao` · `JocDaoJdbc` · `Pas2LlegirAmbDao` · `Pas3EscriureAmbDao` · `JocDaoMemoria` · `Pas4CanviarImplementacio` · repte: `Estudi` · `EstudiDao` · `EstudiDaoJdbc` · `Pas5RepteEstudis` |
 
 ## Estructura
 
@@ -48,7 +49,8 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
     │   ├── sessio13/
     │   ├── javapasapas/   ← recurs «Consultes SQL des de Java, pas a pas»
     │   ├── cacaerrors/    ← caça d'errors JDBC (programes amb errors a propòsit)
-    │   └── transaccions/  ← transaccions i procediments emmagatzemats
+    │   ├── transaccions/  ← transaccions i procediments emmagatzemats
+    │   └── dao/           ← el patró DAO pas a pas
     └── resources/
         └── db.properties.example   ← copia'l com a db.properties
 ```
@@ -82,3 +84,16 @@ Docent: Ignasi López Aylagas · PratFP
   (després de `01_gamevault_proves.sql`). Crea els procediments `jocs_per_genere`, `total_gastat`
   i `registra_compra` i la funció `preu_amb_iva`. Els exemples que compren o canvien preus
   modifiquen les dades: torna a executar els dos scripts per deixar-les com al principi.
+
+## El patró DAO pas a pas (paquet `dao`)
+
+Executa'ls en ordre amb `gamevault_proves` carregada (`sql/01_gamevault_proves.sql`):
+
+1. **`Pas1SenseDao`**: el problema. El `main` ho fa tot i el codi que llegeix un joc surt repetit.
+2. **`Pas2LlegirAmbDao`**: les mateixes consultes demanades al DAO (`JocDao` + `JocDaoJdbc`).
+3. **`Pas3EscriureAmbDao`**: alta, canvi i baixa. El joc de prova s'esborra al final, i un error
+   de la base de dades arriba com a `DaoException`.
+4. **`Pas4CanviarImplementacio`**: el mateix mètode funciona amb `JocDaoMemoria` i amb `JocDaoJdbc`.
+5. **Repte `Pas5RepteEstudis`**: implementa els quatre `TODO` d'`EstudiDaoJdbc`. Fins que no els
+   facis, el programa acaba amb `UnsupportedOperationException`.
+
