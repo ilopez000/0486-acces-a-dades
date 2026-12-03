@@ -31,6 +31,7 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
 | Repàs | `cacaerrors` | Caça d'errors JDBC: deu programes amb un error cadascun (troba'l i arregla'l) | `Connexio` · `Cas01Connecta` · `Cas02LlistaEstudis` · `Cas03JocsRpg` · `Cas04FitxaJoc` · `Cas05QuantsJocs` · `Cas06PreuVersio` · `Cas07AnysEstudis` · `Cas08CercaGenere` · `Cas09JocsDunEstudi` · `Cas10CompraFallida` |
 | Transaccions | `transaccions` + `sql/03_procediments_gamevault.sql` | Transaccions (commit, rollback, savepoint, aïllament), procediments emmagatzemats amb CallableStatement i pool de connexions | `Connexio` · `T1CompraOTotORes` · `T2ComandaAmbSavepoint` · `T3NivellsAillament` · `P1ProcedimentAmbResultat` · `P2ParametresDeSortida` · `P3CompraAmbProcediment` · `P4Funcio` · `H1PoolDeConnexions` |
 | DAO | `dao` | El patró DAO pas a pas: de tot barrejat al `main` a una interfície amb dues implementacions | `Connexio` · `Pas1SenseDao` · `Joc` · `DaoException` · `JocDao` · `JocDaoJdbc` · `Pas2LlegirAmbDao` · `Pas3EscriureAmbDao` · `JocDaoMemoria` · `Pas4CanviarImplementacio` · repte: `Estudi` · `EstudiDao` · `EstudiDaoJdbc` · `Pas5RepteEstudis` |
+| ORM | `hibernate` | Primer ORM amb Hibernate: la taula `estudi` convertida en objectes, sense escriure SQL | `Estudi` · `Orm` · `Pas1Llegir` · `Pas2Crear` · `Pas3ModificarIEsborrar` |
 
 ## Estructura
 
@@ -50,7 +51,8 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
     │   ├── javapasapas/   ← recurs «Consultes SQL des de Java, pas a pas»
     │   ├── cacaerrors/    ← caça d'errors JDBC (programes amb errors a propòsit)
     │   ├── transaccions/  ← transaccions i procediments emmagatzemats
-    │   └── dao/           ← el patró DAO pas a pas
+    │   ├── dao/           ← el patró DAO pas a pas
+    │   └── hibernate/     ← primer ORM amb Hibernate
     └── resources/
         └── db.properties.example   ← copia'l com a db.properties
 ```
@@ -70,7 +72,7 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
 Les carpetes `dades/import`, `dades/export` i `dades/backup`, i els fitxers `.ser`, `.log` i
 `.dat`, els creen els exemples en executar-se i no es pugen al repositori.
 
-Les dependències (OpenCSV, Jackson i els drivers JDBC de MariaDB i SQLite) es declaren al
+Les dependències (OpenCSV, Jackson, Hibernate i els drivers JDBC de MariaDB i SQLite) es declaren al
 `pom.xml`; IntelliJ les baixa sol la primera vegada que obres el projecte.
 
 ---
@@ -97,3 +99,19 @@ Executa'ls en ordre amb `gamevault_proves` carregada (`sql/01_gamevault_proves.s
 5. **Repte `Pas5RepteEstudis`**: implementa els quatre `TODO` d'`EstudiDaoJdbc`. Fins que no els
    facis, el programa acaba amb `UnsupportedOperationException`.
 
+## Primer ORM amb Hibernate (paquet `hibernate`)
+
+Fa servir la taula `estudi` de `gamevault_proves` i l'usuari `dam2` (els mateixos de la sessió 13).
+No cal crear res a la base de dades: només cal que `sql/01_gamevault_proves.sql` estigui carregat.
+
+- **`Estudi`**: l'entitat. Les anotacions diuen a Hibernate a quina taula i a quines columnes va cada atribut.
+- **`Orm`**: configura Hibernate (URL, usuari i contrasenya) i obre sessions. És l'equivalent de `Connexio`.
+
+Executa'ls en ordre. A la consola, les línies `Hibernate:` mostren el SQL que Hibernate escriu per nosaltres.
+
+1. **`Pas1Llegir`**: un estudi per la clau (`find`), tots els estudis i un filtre amb HQL.
+2. **`Pas2Crear`**: guarda «PratFP Studios» amb `persist` (l'`id` passa de `null` a un número).
+3. **`Pas3ModificarIEsborrar`**: canvia el país amb un `set` (sense cridar cap mètode d'actualitzar) i després l'esborra amb `remove`.
+
+El nom d'un estudi és únic: si executes `Pas2Crear` dues vegades seguides, la segona falla.
+Executa `Pas3ModificarIEsborrar` per esborrar-lo i torna a començar.
