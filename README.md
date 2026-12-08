@@ -32,6 +32,7 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
 | Transaccions | `transaccions` + `sql/03_procediments_gamevault.sql` | Transaccions (commit, rollback, savepoint, aïllament), procediments emmagatzemats amb CallableStatement i pool de connexions | `Connexio` · `T1CompraOTotORes` · `T2ComandaAmbSavepoint` · `T3NivellsAillament` · `P1ProcedimentAmbResultat` · `P2ParametresDeSortida` · `P3CompraAmbProcediment` · `P4Funcio` · `H1PoolDeConnexions` |
 | DAO | `dao` | El patró DAO pas a pas: de tot barrejat al `main` a una interfície amb dues implementacions | `Connexio` · `Pas1SenseDao` · `Joc` · `DaoException` · `JocDao` · `JocDaoJdbc` · `Pas2LlegirAmbDao` · `Pas3EscriureAmbDao` · `JocDaoMemoria` · `Pas4CanviarImplementacio` · repte: `Estudi` · `EstudiDao` · `EstudiDaoJdbc` · `Pas5RepteEstudis` |
 | ORM | `hibernate` | Primer ORM amb Hibernate: la taula `estudi` convertida en objectes, sense escriure SQL | `Estudi` · `Orm` · `Pas1Llegir` · `Pas2Crear` · `Pas3ModificarIEsborrar` |
+| Recepta ORM | `receptaorm` | La recepta per passar d'un DAO amb JDBC a un DAO amb Hibernate: el mateix programa, abans i després | `abans` (`Connexio` · `Joc` · `JocDao` · `JocDaoJdbc` · `DaoException` · `Programa`) · `despres` (`Orm` · `Joc` · `JocDao` · `JocDaoHibernate` · `DaoException` · `Programa`) · repte: `repte` (jugadors) |
 
 ## Estructura
 
@@ -52,7 +53,8 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
     │   ├── cacaerrors/    ← caça d'errors JDBC (programes amb errors a propòsit)
     │   ├── transaccions/  ← transaccions i procediments emmagatzemats
     │   ├── dao/           ← el patró DAO pas a pas
-    │   └── hibernate/     ← primer ORM amb Hibernate
+    │   ├── hibernate/     ← primer ORM amb Hibernate
+    │   └── receptaorm/    ← recepta: de JDBC a Hibernate (abans, despres i repte)
     └── resources/
         └── db.properties.example   ← copia'l com a db.properties
 ```
@@ -115,3 +117,29 @@ Executa'ls en ordre. A la consola, les línies `Hibernate:` mostren el SQL que H
 
 El nom d'un estudi és únic: si executes `Pas2Crear` dues vegades seguides, la segona falla.
 Executa `Pas3ModificarIEsborrar` per esborrar-lo i torna a començar.
+
+## Recepta: de JDBC a Hibernate (paquet `receptaorm`)
+
+El mateix programa escrit dues vegades. A `abans` el DAO fa servir JDBC; a `despres`, Hibernate.
+La interfície `JocDao` i el cos del `Programa` són idèntics: el que canvia és **com** es desen les dades.
+Fa servir la taula `joc` de `gamevault_proves` (només cal que `sql/01_gamevault_proves.sql` estigui carregat).
+
+1. Executa **`abans.Programa`** i guarda't la sortida.
+2. Executa **`despres.Programa`**: la sortida ha de ser la mateixa, amb unes línies `Hibernate:`
+   que mostren el SQL que Hibernate escriu per nosaltres.
+3. Compara les dues carpetes (a IntelliJ: selecciona els dos fitxers, botó dret › *Compare Files*, o `Ctrl+D`).
+
+La recepta, pas a pas:
+
+| Pas | Què fas | Fitxer |
+|---|---|---|
+| 1 | Afegeix `hibernate-core` al `pom.xml` (el driver de MariaDB ja hi era) | `pom.xml` |
+| 2 | Converteix la classe del model en **entitat**: `@Entity`, `@Table`, `@Id` + `@GeneratedValue`, `@Column` quan el nom de la columna no és el de l'atribut, i un constructor buit. Treu el `setId` | `Joc` |
+| 3 | Canvia `Connexio` per `Orm`: una `SessionFactory` i `addAnnotatedClass(Joc.class)` | `Orm` |
+| 4 | La interfície del DAO **no es toca** | `JocDao` |
+| 5 | Escriu el DAO nou mètode a mètode: el `SELECT` passa a `find` o HQL, l'`INSERT` a `persist`, l'`UPDATE` a `merge` i el `DELETE` a `remove`, amb una transacció a cada escriptura. Desapareixen `aJoc`, `llegeixLlista` i `omple` | `JocDaoHibernate` |
+| 6 | Al programa, canvia la línia que obre la connexió i la que crea el DAO. Tanca `Orm` al final | `Programa` |
+
+**Repte** (`receptaorm.repte`): `ProgramaJugadors` funciona amb JDBC sobre la taula `jugador`.
+Aplica-hi la recepta: segueix els `TODO PAS 2`, `TODO PAS 3`, `TODO PAS 5` i `TODO PAS 6`.
+Quan acabis, la sortida ha de ser la mateixa que amb JDBC.
