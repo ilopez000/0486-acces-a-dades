@@ -33,6 +33,7 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
 | DAO | `dao` | El patró DAO pas a pas: de tot barrejat al `main` a una interfície amb dues implementacions | `Connexio` · `Pas1SenseDao` · `Joc` · `DaoException` · `JocDao` · `JocDaoJdbc` · `Pas2LlegirAmbDao` · `Pas3EscriureAmbDao` · `JocDaoMemoria` · `Pas4CanviarImplementacio` · repte: `Estudi` · `EstudiDao` · `EstudiDaoJdbc` · `Pas5RepteEstudis` |
 | ORM | `hibernate` | Primer ORM amb Hibernate: la taula `estudi` convertida en objectes, sense escriure SQL | `Estudi` · `Orm` · `Pas1Llegir` · `Pas2Crear` · `Pas3ModificarIEsborrar` |
 | Recepta ORM | `receptaorm` | La recepta per passar d'un DAO amb JDBC a un DAO amb Hibernate: el mateix programa, abans i després | `abans` (`Connexio` · `Joc` · `JocDao` · `JocDaoJdbc` · `DaoException` · `Programa`) · `despres` (`Orm` · `Joc` · `JocDao` · `JocDaoHibernate` · `DaoException` · `Programa`) · repte: `repte` (jugadors) |
+| De Hibernate a SQL | `hibernatesql` | 20 exercicis per endevinar quin SQL envia Hibernate i comprovar-ho a la consola (acompanyen la web [De Hibernate a SQL](https://0486-hibernate-a-sql.ignaciolopez000.workers.dev)) | `Estudi` · `Joc` · `Jugador` · `Ressenya` · `Orm` · `Consola` · `ReiniciaDades` · `Exercici01` a `Exercici20` |
 
 ## Estructura
 
@@ -54,7 +55,8 @@ Cada sessió té el seu paquet dins de `src/main/java/cat/pratfp/gamevault/`.
     │   ├── transaccions/  ← transaccions i procediments emmagatzemats
     │   ├── dao/           ← el patró DAO pas a pas
     │   ├── hibernate/     ← primer ORM amb Hibernate
-    │   └── receptaorm/    ← recepta: de JDBC a Hibernate (abans, despres i repte)
+    │   ├── receptaorm/    ← recepta: de JDBC a Hibernate (abans, despres i repte)
+    │   └── hibernatesql/  ← 20 exercicis «De Hibernate a SQL»
     └── resources/
         └── db.properties.example   ← copia'l com a db.properties
 ```
@@ -143,3 +145,39 @@ La recepta, pas a pas:
 **Repte** (`receptaorm.repte`): `ProgramaJugadors` funciona amb JDBC sobre la taula `jugador`.
 Aplica-hi la recepta: segueix els `TODO PAS 2`, `TODO PAS 3`, `TODO PAS 5` i `TODO PAS 6`.
 Quan acabis, la sortida ha de ser la mateixa que amb JDBC.
+
+## De Hibernate a SQL: 20 exercicis (paquet `hibernatesql`)
+
+Són els exercicis de la web **[De Hibernate a SQL](https://0486-hibernate-a-sql.ignaciolopez000.workers.dev)**,
+a punt per executar. La teoria, les pistes i el lloc per escriure les respostes són a la web.
+
+### Abans de començar
+
+- Si ja tenies el repositori clonat, actualitza'l amb `git pull` (a IntelliJ: *Git › Pull*).
+- Cal MariaDB en marxa, amb l'usuari `dam2` i la base de dades `gamevault_proves` (si no els tens,
+  executa com a root `sql/00_usuari_dam2.sql` i `sql/01_gamevault_proves.sql`).
+- Executa **`ReiniciaDades`**: deixa les dades com al principi. Ha d'escriure
+  `Base de dades a punt: 24 jocs, 12 jugadors i 40 ressenyes.`
+
+### Com es fa cada exercici
+
+1. Obre la classe (`Exercici01`, `Exercici02`…) i llegeix l'enunciat, al comentari de dalt.
+2. **Abans d'executar res**, escriu quin SQL creus que enviarà Hibernate.
+3. Prem el triangle verd ▶ i compara la teva resposta amb el que surt a la consola:
+   - les línies `Hibernate:` són l'SQL que s'envia a la base de dades;
+   - les línies `>>>` són el resultat;
+   - les línies `---` diuen per on va el programa, per saber **en quin moment** surt cada sentència.
+
+| Exercicis | Què has de fer |
+|---|---|
+| 1 a 8, 10, 11, 14, 15, 19 i 20 | Endevinar l'SQL |
+| 9 i 12 | Escriure tu l'HQL: segueix el `TODO`. Fins que no ho facis, surten 0 resultats |
+| 13, 16, 17 i 18 | Dir quantes sentències s'envien, quines i quan |
+
+### A tenir en compte
+
+- Els exercicis **15 a 19 modifiquen dades**. Executa `ReiniciaDades` abans de repetir-los i abans de
+  tornar als anteriors: si no, els resultats canvien (i el 15 i el 18 fallen la segona vegada).
+- `ReiniciaDades` esborra `gamevault_proves` i la torna a crear. Si hi tenies els procediments de
+  `sql/03_procediments_gamevault.sql`, els hauràs de tornar a crear.
+- Prova de canviar el codi: un altre id, un altre gènere, treure el `commit`… És la millor manera d'entendre-ho.
